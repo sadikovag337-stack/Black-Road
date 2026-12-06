@@ -205,6 +205,61 @@
                     <h2 data-i18n="contact.title">Связаться с нами</h2>
                     <p class="section-description" data-i18n="contact.subtitle">Оставьте заявку и получите расчёт стоимости с рекомендациями по срокам и материалам.</p>
                 </div>
+                <div class="site-calculator reveal" id="siteCalculator">
+                    <div class="calculator-heading">
+                        <span class="kicker" data-i18n="calculator.kicker">Предварительный расчёт</span>
+                        <h3 data-i18n="calculator.title">Рассчитайте стоимость работ</h3>
+                        <p class="muted" data-i18n="calculator.subtitle">Выберите услугу, укажите площадь и параметры объекта — расчёт добавится к вашей заявке.</p>
+                    </div>
+                    <div class="site-calculator-grid">
+                        <label class="field">
+                            <span data-i18n="calculator.serviceLabel">Услуга</span>
+                            <select id="calculatorService">
+                                <option value="" data-i18n="calculator.servicePlaceholder">Выберите услугу</option>
+                                <option value="marking" data-i18n="services.items.marking.title">Дорожно-разметочные работы</option>
+                                <option value="coating" data-i18n="services.items.coating.title">Защитные асфальто-бетонные покрытия</option>
+                                <option value="landscaping" data-i18n="services.items.landscaping.title">Благоустройство территорий</option>
+                            </select>
+                        </label>
+                        <label class="field">
+                            <span data-i18n="calculator.areaLabel">Площадь работ (м²)</span>
+                            <input id="calculatorArea" type="number" min="0" max="1000000" step="0.1" placeholder="Например, 500" inputmode="decimal">
+                        </label>
+                        <label class="field">
+                            <span data-i18n="calculator.objectLabel">Тип объекта</span>
+                            <select id="calculatorObject">
+                                <option value="road" data-i18n="calculator.objects.road">Дорога</option>
+                                <option value="parking" data-i18n="calculator.objects.parking">Парковка</option>
+                                <option value="territory" data-i18n="calculator.objects.territory">Территория объекта</option>
+                            </select>
+                        </label>
+                        <label class="field">
+                            <span data-i18n="calculator.conditionLabel">Состояние основания</span>
+                            <select id="calculatorCondition">
+                                <option value="ready" data-i18n="calculator.conditions.ready">Готово к работам</option>
+                                <option value="repair" data-i18n="calculator.conditions.repair">Нужен локальный ремонт</option>
+                                <option value="assessment" data-i18n="calculator.conditions.assessment">Нужна оценка специалиста</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="calculator-tasks">
+                        <span class="calculator-label" data-i18n="calculator.tasksLabel">Виды работ</span>
+                        <div id="calculatorTasks" class="subservices-list">
+                            <p class="muted" data-i18n="calculator.chooseService">Сначала выберите услугу</p>
+                        </div>
+                    </div>
+                    <div class="calculator-result">
+                        <div>
+                            <span class="calculator-label" data-i18n="calculator.estimateLabel">Предварительная стоимость</span>
+                            <p class="calculator-note" data-i18n="calculator.rateNote">Ориентир: $10 за м² за каждый выбранный вид работ. Итоговая смета зависит от осмотра объекта, материалов и подготовки основания.</p>
+                        </div>
+                        <strong class="sum" id="calculatorTotal" aria-live="polite">$0.00</strong>
+                    </div>
+                    <button class="btn btn-primary" id="addCalculation" type="button" disabled>
+                        <span data-i18n="calculator.addToRequest">Добавить расчёт к заявке</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </button>
+                </div>
                 <div class="contact-grid">
                     <div class="contact-details reveal">
                         <a class="contact-item" href="tel:+998909624677">
@@ -236,6 +291,10 @@
                             <span data-i18n="form.messageLabel">Описание задачи</span>
                             <textarea name="message" rows="4" maxlength="1000" data-i18n-ph="form.messagePh" placeholder="Кратко опишите свой проект"></textarea>
                         </label>
+                        <input type="hidden" name="service">
+                        <input type="hidden" name="subservices">
+                        <input type="hidden" name="area">
+                        <input type="hidden" name="total">
                         <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
                         <button class="btn btn-primary btn-block" type="submit"><span data-i18n="form.submit">Отправить заявку</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
                     </form>

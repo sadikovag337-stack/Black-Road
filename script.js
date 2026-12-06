@@ -61,6 +61,18 @@
                     price: { title: 'Прозрачная цена', desc: 'Открытая смета и честные условия без скрытых доплат.' }
                 }
             },
+            calculator: {
+                kicker: 'Предварительный расчёт', title: 'Рассчитайте стоимость работ',
+                subtitle: 'Выберите услугу, укажите площадь и параметры объекта — расчёт добавится к вашей заявке.',
+                serviceLabel: 'Услуга', servicePlaceholder: 'Выберите услугу', areaLabel: 'Площадь работ (м²)',
+                objectLabel: 'Тип объекта', conditionLabel: 'Состояние основания', tasksLabel: 'Виды работ',
+                chooseService: 'Сначала выберите услугу', estimateLabel: 'Предварительная стоимость',
+                rateNote: 'Ориентир: $10 за м² за каждый выбранный вид работ. Итоговая смета зависит от осмотра объекта, материалов и подготовки основания.',
+                addToRequest: 'Добавить расчёт к заявке',
+                objects: { road: 'Дорога', parking: 'Парковка', territory: 'Территория объекта' },
+                conditions: { ready: 'Готово к работам', repair: 'Нужен локальный ремонт', assessment: 'Нужна оценка специалиста' },
+                message: { object: 'Тип объекта', condition: 'Состояние основания', area: 'Площадь', estimate: 'Предварительная стоимость' }
+            },
             contact: {
                 kicker: 'Контакты', title: 'Связаться с нами',
                 subtitle: 'Оставьте заявку и получите расчёт стоимости с рекомендациями по срокам и материалам.',
@@ -138,6 +150,18 @@
                     price: { title: 'Transparent pricing', desc: 'Open estimate and honest terms without hidden charges.' }
                 }
             },
+            calculator: {
+                kicker: 'Preliminary estimate', title: 'Estimate your project',
+                subtitle: 'Choose a service, enter the area and site details — the estimate will be added to your request.',
+                serviceLabel: 'Service', servicePlaceholder: 'Select a service', areaLabel: 'Work area (m²)',
+                objectLabel: 'Site type', conditionLabel: 'Base condition', tasksLabel: 'Work types',
+                chooseService: 'Select a service first', estimateLabel: 'Preliminary estimate',
+                rateNote: 'Guide price: $10 per m² for each selected work type. The final estimate depends on site inspection, materials and base preparation.',
+                addToRequest: 'Add estimate to request',
+                objects: { road: 'Road', parking: 'Parking lot', territory: 'Site grounds' },
+                conditions: { ready: 'Ready for work', repair: 'Minor repairs needed', assessment: 'Professional assessment needed' },
+                message: { object: 'Site type', condition: 'Base condition', area: 'Area', estimate: 'Preliminary estimate' }
+            },
             contact: {
                 kicker: 'Contacts', title: 'Contact us',
                 subtitle: 'Leave a request and get a cost estimate with recommendations on timing and materials.',
@@ -214,6 +238,18 @@
                     deadline: { title: 'Muddatga rioya', desc: 'Vaqtingizni qadrlaymiz va ishlarni kelishilgan muddatda bajaramiz.' },
                     price: { title: 'Shaffof narx', desc: 'Ochiq smeta va yashirin to‘lovlarsiz halol shartlar.' }
                 }
+            },
+            calculator: {
+                kicker: 'Dastlabki hisob-kitob', title: 'Ishlar narxini hisoblang',
+                subtitle: 'Xizmatni tanlang, maydon va obyekt ma’lumotlarini kiriting — hisob arizangizga qo‘shiladi.',
+                serviceLabel: 'Xizmat', servicePlaceholder: 'Xizmatni tanlang', areaLabel: 'Ish maydoni (m²)',
+                objectLabel: 'Obyekt turi', conditionLabel: 'Asos holati', tasksLabel: 'Ish turlari',
+                chooseService: 'Avval xizmatni tanlang', estimateLabel: 'Dastlabki narx',
+                rateNote: 'Taxminiy narx: tanlangan har bir ish turi uchun 1 m² ga $10. Yakuniy smeta obyekt ko‘rigi, materiallar va asosni tayyorlashga bog‘liq.',
+                addToRequest: 'Hisob-kitobni arizaga qo‘shish',
+                objects: { road: 'Yo‘l', parking: 'Avtoturargoh', territory: 'Obyekt hududi' },
+                conditions: { ready: 'Ishga tayyor', repair: 'Mahalliy ta’mir kerak', assessment: 'Mutaxassis bahosi kerak' },
+                message: { object: 'Obyekt turi', condition: 'Asos holati', area: 'Maydon', estimate: 'Dastlabki narx' }
             },
             contact: {
                 kicker: 'Kontaktlar', title: 'Biz bilan bog‘laning',
@@ -299,6 +335,7 @@
         $('#langSelect').value = lang;
         safeLS.set('lang', lang);
         if (currentService) renderSubservices(currentService);
+        if (calculatorService.value) renderCalculatorTasks();
         setCountersFinal();
     }
     $('#langSelect').addEventListener('change', (e) => applyTranslations(e.target.value));
@@ -428,6 +465,89 @@
 
     /* ================= Contact form ================= */
     const contactForm = $('#contactForm');
+    const calculatorService = $('#calculatorService');
+    const calculatorArea = $('#calculatorArea');
+    const calculatorTasks = $('#calculatorTasks');
+    const calculatorTotal = $('#calculatorTotal');
+    const addCalculation = $('#addCalculation');
+
+    function renderCalculatorTasks(preserveSelection) {
+        const key = calculatorService.value;
+        const selected = preserveSelection === false
+            ? new Set()
+            : new Set($$('input:checked', calculatorTasks).map((input) => input.dataset.idx));
+        calculatorTasks.innerHTML = '';
+        if (!key) {
+            const empty = document.createElement('p');
+            empty.className = 'muted';
+            empty.textContent = t('calculator.chooseService');
+            calculatorTasks.appendChild(empty);
+            updateCalculator();
+            return;
+        }
+
+        (t('sub.' + key) || []).forEach((name, idx) => {
+            const label = document.createElement('label');
+            label.className = 'subservice-item';
+            const input = document.createElement('input');
+            input.type = 'checkbox';
+            input.dataset.idx = String(idx);
+            input.checked = selected.has(String(idx));
+            input.addEventListener('change', updateCalculator);
+            const span = document.createElement('span');
+            span.textContent = name;
+            label.append(input, span);
+            calculatorTasks.appendChild(label);
+        });
+        updateCalculator();
+    }
+
+    function updateCalculator() {
+        const area = Number(calculatorArea.value);
+        const count = $$('input:checked', calculatorTasks).length;
+        const validArea = Number.isFinite(area) && area > 0 && area <= 1000000;
+        const total = validArea ? area * PRICE_PER_M2 * count : 0;
+        calculatorTotal.textContent = '$' + total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        addCalculation.disabled = !calculatorService.value || !count || !validArea;
+    }
+
+    calculatorService.addEventListener('change', () => renderCalculatorTasks(false));
+    calculatorArea.addEventListener('input', updateCalculator);
+    updateCalculator();
+
+    addCalculation.addEventListener('click', () => {
+        const key = calculatorService.value;
+        const area = Number(calculatorArea.value);
+        const indexes = $$('input:checked', calculatorTasks).map((input) => Number(input.dataset.idx));
+        if (!key || !indexes.length || !Number.isFinite(area) || area <= 0 || area > 1000000) return;
+
+        const localizedTasks = (t('sub.' + key) || []).filter((_, idx) => indexes.includes(idx));
+        const ruTasks = translations.ru.sub[key].filter((_, idx) => indexes.includes(idx));
+        const total = area * PRICE_PER_M2 * indexes.length;
+        const objectType = $('#calculatorObject').value;
+        const condition = $('#calculatorCondition').value;
+        const summary = [
+            `${t('services.items.' + key + '.title')}: ${localizedTasks.join(', ')}`,
+            `${t('calculator.message.object')}: ${t('calculator.objects.' + objectType)}`,
+            `${t('calculator.message.condition')}: ${t('calculator.conditions.' + condition)}`,
+            `${t('calculator.message.area')}: ${area} м²`,
+            `${t('calculator.message.estimate')}: $${total.toFixed(2)}`
+        ].join('\n');
+        const message = contactForm.elements.message;
+        const previousSummary = message.dataset.calculatorSummary || '';
+        const existingMessage = previousSummary && message.value.endsWith(previousSummary)
+            ? message.value.slice(0, -previousSummary.length).trimEnd()
+            : message.value.trim();
+        message.value = [existingMessage, summary].filter(Boolean).join('\n\n');
+        message.dataset.calculatorSummary = summary;
+        contactForm.elements.service.value = translations.ru.services.items[key].title;
+        contactForm.elements.subservices.value = ruTasks.join(', ');
+        contactForm.elements.area.value = String(area);
+        contactForm.elements.total.value = '$' + total.toFixed(2);
+        contactForm.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+        setTimeout(() => contactForm.elements.name.focus({ preventScroll: true }), reduceMotion ? 0 : 450);
+    });
+
     contactForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const fd = new FormData(contactForm);
@@ -444,7 +564,14 @@
 
         const btn = $('button[type="submit"]', contactForm);
         setLoading(btn, true);
-        const r = await send({ name, contact, message: String(fd.get('message') || '').trim(), service: 'Общая заявка' });
+        const r = await send({
+            name, contact,
+            message: String(fd.get('message') || '').trim(),
+            service: String(fd.get('service') || 'Общая заявка'),
+            subservices: String(fd.get('subservices') || ''),
+            area: String(fd.get('area') || ''),
+            total: String(fd.get('total') || '')
+        });
         setLoading(btn, false);
         if (r.ok) { toast(t('toast.sent'), 'ok'); contactForm.reset(); }
         else { console.error('Send failed:', r.error); toast(t('toast.error'), 'err'); }

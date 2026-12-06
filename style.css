@@ -408,17 +408,40 @@ a.contact-item:hover { transform: translateX(6px); border-color: var(--accent); 
     padding: 34px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line);
 }
 .contact-form { display: grid; gap: 18px; box-shadow: var(--shadow); }
+.site-calculator {
+    margin-bottom: 42px; padding: clamp(24px, 4vw, 42px); border-radius: 24px;
+    border: 1px solid var(--line-strong); background:
+        radial-gradient(700px circle at 100% 0%, var(--accent-glow), transparent 55%),
+        var(--surface);
+    box-shadow: var(--shadow);
+}
+.calculator-heading { max-width: 720px; margin-bottom: 28px; }
+.calculator-heading .kicker { margin-bottom: 10px; }
+.calculator-heading h3 { font-family: var(--font-head); font-size: clamp(1.35rem, 3vw, 1.8rem); line-height: 1.2; margin-bottom: 10px; }
+.calculator-heading .muted { max-width: 620px; }
+.site-calculator-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.calculator-tasks { margin-top: 22px; }
+.calculator-label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-2); }
+.calculator-tasks .subservices-list { margin: 10px 0 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.calculator-tasks .muted { margin-top: 10px; }
+.calculator-result {
+    display: flex; justify-content: space-between; align-items: center; gap: 24px;
+    margin: 26px 0 20px; padding: 18px 20px; border: 1px dashed var(--accent);
+    border-radius: 14px; background: color-mix(in srgb, var(--bg) 75%, transparent);
+}
+.calculator-note { margin-top: 5px; color: var(--text-3); font-size: 0.84rem; }
+.calculator-result .sum { flex: none; font-family: var(--font-head); font-weight: 800; font-size: clamp(1.3rem, 3vw, 1.8rem); color: var(--accent); }
 
 .field { display: grid; gap: 8px; }
 .field > span, .calc-row label > span { font-size: 0.85rem; font-weight: 700; color: var(--text-2); }
-input[type="text"], input[type="tel"], input[type="number"], textarea {
+input[type="text"], input[type="tel"], input[type="number"], textarea, select {
     width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line-strong);
     background: var(--bg); color: var(--text); font: inherit; font-size: 0.98rem;
     transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
 }
 textarea { resize: vertical; min-height: 110px; }
 input::placeholder, textarea::placeholder { color: var(--text-3); }
-input:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-glow); }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-glow); }
 .field.invalid input, .field.invalid textarea { border-color: var(--err); box-shadow: 0 0 0 4px rgba(255, 93, 108, 0.18); animation: shake 0.4s; }
 .field .err-msg { display: none; font-size: 0.8rem; color: var(--err); font-weight: 600; }
 .field.invalid .err-msg { display: block; }
@@ -559,6 +582,9 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent); box-sh
     .section { padding: 76px 0; }
     .hero { padding: 120px 0 100px; }
     .hero-stats, .service-list, .project-grid, .features, .calc-row, .modal-grid { grid-template-columns: 1fr; }
+    .site-calculator-grid, .calculator-tasks .subservices-list { grid-template-columns: 1fr; }
+    .calculator-result { align-items: flex-start; flex-direction: column; gap: 10px; }
+    .site-calculator > .btn { width: 100%; }
     .hero-actions .btn { flex: 1 1 100%; }
     .contact-form, .modal-panel { padding: 24px 20px; }
     .lang-select { max-width: 92px; padding: 0 8px; }
